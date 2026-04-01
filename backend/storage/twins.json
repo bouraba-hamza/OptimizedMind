@@ -1,0 +1,28 @@
+[
+  {
+    "$dtId": "M1",
+    "factory": "Plant A",
+    "type": "conveyor",
+    "position": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "temperature": 100,
+    "status": "maintenance",
+    "updatedAt": "2026-04-01T10:20:03.420Z"
+  },
+  {
+    "$dtId": "M2",
+    "factory": "Plant A",
+    "type": "robot_arm",
+    "position": {
+      "x": 5,
+      "y": 0,
+      "z": 2
+    },
+    "temperature": 95,
+    "status": "maintenance",
+    "updatedAt": "2026-04-01T10:20:03.424Z"
+  }
+]

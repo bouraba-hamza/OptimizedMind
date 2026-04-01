@@ -1,0 +1,34 @@
+<section class="page-shell fade-in">
+  <ion-card class="glass-panel">
+    <ion-card-header>
+      <ion-card-title>Screen 2 | Digital Twin Dashboard</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <ion-button size="small" (click)="refresh()">Refresh</ion-button>
+
+      <ng-container *ngIf="twins$ | async as twins">
+        <div class="stats">
+          <div>
+            <h3>{{ twins.length }}</h3>
+            <p>Active twins</p>
+          </div>
+          <div>
+            <h3>{{ avgTemperature(twins) | number: '1.0-1' }} C</h3>
+            <p>Average temperature</p>
+          </div>
+        </div>
+
+        <div class="twin-grid">
+          <article class="twin-card" *ngFor="let twin of twins">
+            <h4>{{ twin.$dtId }}</h4>
+            <p>Type: {{ twin.type }}</p>
+            <p>Status: {{ twin.status }}</p>
+            <p>Temp: {{ twin.temperature }} C</p>
+            <p>Position: {{ twin.position.x }}, {{ twin.position.y }}, {{ twin.position.z }}</p>
+          </article>
+        </div>
+      </ng-container>
+    </ion-card-content>
+  </ion-card>
+</section>

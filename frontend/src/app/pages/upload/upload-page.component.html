@@ -1,0 +1,23 @@
+<section class="page-shell fade-in">
+  <ion-card class="glass-panel">
+    <ion-card-header>
+      <ion-card-title>Screen 1 | GLP Upload</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <p>Upload a <strong>.glp</strong> simulation file. The backend will parse it, create twins, and start realtime events every 2 seconds.</p>
+
+      <label class="file-picker">
+        <input type="file" accept=".glp,.json" (change)="onFileSelected($event)" />
+      </label>
+
+      <ion-button expand="block" [disabled]="busy" (click)="upload()">
+        {{ busy ? 'Processing...' : 'Upload and Start Simulation' }}
+      </ion-button>
+
+      <ion-text color="light">
+        <p class="status">{{ status }}</p>
+      </ion-text>
+    </ion-card-content>
+  </ion-card>
+</section>

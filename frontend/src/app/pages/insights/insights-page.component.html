@@ -1,0 +1,21 @@
+<section class="page-shell fade-in">
+  <ion-card class="glass-panel">
+    <ion-card-header>
+      <ion-card-title>Screen 4 | AI Insights</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <div class="controls">
+        <ion-button color="success" (click)="start()">Start Simulation</ion-button>
+        <ion-button color="danger" (click)="stop()">Stop Simulation</ion-button>
+      </div>
+
+      <div class="insight-list" *ngIf="insights$ | async as insights">
+        <article *ngFor="let insight of insights" [class]="'insight ' + insight.severity">
+          <h4>{{ insight.severity | uppercase }} | {{ insight.twinId }}</h4>
+          <p>{{ insight.message }}</p>
+        </article>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</section>

@@ -1,0 +1,17 @@
+.file-picker {
+  display: block;
+  margin: 16px 0;
+  padding: 18px;
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 12px;
+}
+
+input[type="file"] {
+  width: 100%;
+  color: var(--text-primary);
+}
+
+.status {
+  margin-top: 12px;
+  color: var(--accent-cyan);
+}

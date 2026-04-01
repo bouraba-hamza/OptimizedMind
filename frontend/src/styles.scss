@@ -1,0 +1,68 @@
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+:root {
+  --bg-0: #070b12;
+  --bg-1: #0f1b2d;
+  --bg-2: #142640;
+  --accent-cyan: #27f5dc;
+  --accent-orange: #ff8f3c;
+  --accent-red: #ff3d6e;
+  --text-primary: #ecf4ff;
+  --text-muted: #9db3cc;
+  --panel: rgba(8, 21, 39, 0.72);
+  --border: rgba(39, 245, 220, 0.2);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(255, 143, 60, 0.25), transparent 35%),
+    radial-gradient(circle at 80% 0%, rgba(39, 245, 220, 0.2), transparent 30%),
+    linear-gradient(160deg, var(--bg-0) 0%, var(--bg-1) 45%, var(--bg-2) 100%);
+  min-height: 100vh;
+}
+
+.glass-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+}
+
+.page-shell {
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Orbitron", "Segoe UI", sans-serif;
+  letter-spacing: 0.04em;
+}
+
+.fade-in {
+  animation: fadeIn 500ms ease forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

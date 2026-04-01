@@ -1,0 +1,30 @@
+ion-toolbar {
+  --background: rgba(4, 14, 28, 0.92);
+  --color: var(--text-primary);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  padding-bottom: 8px;
+}
+
+.nav-strip a {
+  color: var(--text-muted);
+  text-decoration: none;
+  border: 1px solid rgba(157, 179, 204, 0.3);
+  border-radius: 999px;
+  padding: 8px 14px;
+  transition: 250ms ease;
+  font-weight: 600;
+}
+
+.nav-strip a.active,
+.nav-strip a:hover {
+  color: #041322;
+  background: linear-gradient(120deg, var(--accent-cyan), #9cf6ea);
+  border-color: transparent;
+}

@@ -1,0 +1,18 @@
+<ion-app>
+  <ion-header translucent="true">
+    <ion-toolbar>
+      <ion-title>OptimizedMind | TwinForge Demo</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content [fullscreen]="true">
+    <div class="nav-strip page-shell">
+      <a routerLink="/upload" routerLinkActive="active">Upload</a>
+      <a routerLink="/dashboard" routerLinkActive="active">Digital Twin Dashboard</a>
+      <a routerLink="/immersive" routerLinkActive="active">3D Immersive View</a>
+      <a routerLink="/insights" routerLinkActive="active">AI Insights</a>
+    </div>
+
+    <router-outlet></router-outlet>
+  </ion-content>
+</ion-app>
