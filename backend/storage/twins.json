@@ -8,9 +8,9 @@
       "y": 0,
       "z": 0
     },
-    "temperature": 100,
-    "status": "maintenance",
-    "updatedAt": "2026-04-01T10:20:03.420Z"
+    "temperature": 96,
+    "status": "idle",
+    "updatedAt": "2026-04-02T13:09:11.347Z"
   },
   {
     "$dtId": "M2",
@@ -21,8 +21,8 @@
       "y": 0,
       "z": 2
     },
-    "temperature": 95,
-    "status": "maintenance",
-    "updatedAt": "2026-04-01T10:20:03.424Z"
+    "temperature": 98,
+    "status": "running",
+    "updatedAt": "2026-04-02T13:09:11.351Z"
   }
 ]

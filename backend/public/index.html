@@ -273,10 +273,10 @@
       border: 1px solid rgba(0,212,255,0.15);
       display: block;
     }
-    /* ADT 3D Scene iframe shell */
+    /* ADT 3D Scene — GLB canvas panel */
     .scene3d-shell {
       position: relative;
-      height: 400px;
+      height: 560px;
       border-radius: 8px;
       overflow: hidden;
       border: 1px solid rgba(0,212,255,0.15);
@@ -292,6 +292,10 @@
       border-radius: 8px;
       text-align: center;
       padding: 24px;
+    }
+    #oilRigCanvas {
+      width: 100%; height: 100%;
+      display: block; border-radius: 8px;
     }
     .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
     .legend-item { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--text-muted); }
@@ -605,33 +609,27 @@
              href="https://explorer.digitaltwins.azure.net/3DScenes/?sceneId=23e501a370a44bafb225b1c7c9168e55&selectedLayerIds=scene-layer-dropdown-unlayered-behaviors&mode=Viewer&adtUrl=https%3A%2F%2FDes-ADT-instance.api.wcus.digitaltwins.azure.net%2F&adtResourceId=%2Fsubscriptions%2Fcb8f5997-a02f-43c4-a97d-3a674e003286%2FresourceGroups%2Frg-des-dt-wu%2Fproviders%2FMicrosoft.DigitalTwins%2FdigitalTwinsInstances%2FDes-ADT-instance&storageUrl=https%3A%2F%2Fstgdesadtwu.blob.core.windows.net%2Fadt-data&tid=36da45f1-dd2c-4d1f-af13-5abe46b99921"
              target="_blank">&#8599; Full Screen</a>
         </div>
-        <!-- iframe shell -->
+        <!-- Oil Rig GLB canvas shell (rendered via backend proxy, no iframe auth needed) -->
         <div class="scene3d-shell">
-          <!-- loading state -->
+          <!-- loading overlay -->
           <div id="scene3dLoading" class="scene3d-overlay">
             <div class="adt-loader-ring"></div>
-            <div style="margin-top:14px;font-size:.86rem;color:var(--text-muted)">Loading 3D Scene Viewer&hellip;</div>
-            <div style="margin-top:4px;font-size:.74rem;color:var(--text-muted);opacity:.7">Azure sign-in may be required</div>
+            <div style="margin-top:14px;font-size:.86rem;color:var(--text-muted)" id="scene3dLoadMsg">Fetching Oil Rig model&hellip;</div>
+            <div style="margin-top:4px;font-size:.74rem;color:var(--text-muted);opacity:.7">Authenticating via backend token</div>
           </div>
-          <!-- blocked fallback -->
+          <!-- error fallback -->
           <div id="scene3dBlocked" class="scene3d-overlay" style="display:none">
-            <div style="font-size:2.2rem;margin-bottom:10px">&#128274;</div>
-            <div style="font-size:.9rem;font-weight:600;color:var(--text-primary);margin-bottom:8px">3D Scene requires browser sign-in</div>
-            <div style="font-size:.8rem;color:var(--text-muted);max-width:340px;text-align:center;line-height:1.6;margin-bottom:16px">
-              Azure blocked the embed &mdash; open in a new tab to interact with the full 3D twin scene.
+            <div style="font-size:2.2rem;margin-bottom:10px">&#9888;&#65039;</div>
+            <div style="font-size:.9rem;font-weight:600;color:var(--text-primary);margin-bottom:8px" id="scene3dErrTitle">Could not load 3D model</div>
+            <div style="font-size:.8rem;color:var(--text-muted);max-width:340px;text-align:center;line-height:1.6;margin-bottom:16px" id="scene3dErrMsg">
+              The backend storage token may have expired. Refresh the token in <code>.env</code> and restart the server.
             </div>
             <a class="btn btn-primary" style="text-decoration:none;font-size:.86rem"
                href="https://explorer.digitaltwins.azure.net/3DScenes/?sceneId=23e501a370a44bafb225b1c7c9168e55&selectedLayerIds=scene-layer-dropdown-unlayered-behaviors&mode=Viewer&adtUrl=https%3A%2F%2FDes-ADT-instance.api.wcus.digitaltwins.azure.net%2F&adtResourceId=%2Fsubscriptions%2Fcb8f5997-a02f-43c4-a97d-3a674e003286%2FresourceGroups%2Frg-des-dt-wu%2Fproviders%2FMicrosoft.DigitalTwins%2FdigitalTwinsInstances%2FDes-ADT-instance&storageUrl=https%3A%2F%2Fstgdesadtwu.blob.core.windows.net%2Fadt-data&tid=36da45f1-dd2c-4d1f-af13-5abe46b99921"
-               target="_blank">&#8599; Open 3D Scene Viewer</a>
+               target="_blank">&#8599; Open in Azure Portal</a>
           </div>
-          <iframe
-            id="scene3dIframe"
-            src="https://explorer.digitaltwins.azure.net/3DScenes/?sceneId=23e501a370a44bafb225b1c7c9168e55&selectedLayerIds=scene-layer-dropdown-unlayered-behaviors&mode=Viewer&adtUrl=https%3A%2F%2FDes-ADT-instance.api.wcus.digitaltwins.azure.net%2F&adtResourceId=%2Fsubscriptions%2Fcb8f5997-a02f-43c4-a97d-3a674e003286%2FresourceGroups%2Frg-des-dt-wu%2Fproviders%2FMicrosoft.DigitalTwins%2FdigitalTwinsInstances%2FDes-ADT-instance&storageUrl=https%3A%2F%2Fstgdesadtwu.blob.core.windows.net%2Fadt-data&tid=36da45f1-dd2c-4d1f-af13-5abe46b99921"
-            title="ADT 3D Scene Viewer"
-            allow="clipboard-write"
-            sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
-            style="width:100%;height:100%;border:none;display:block"
-          ></iframe>
+          <!-- Three.js canvas: oil rig model rendered here -->
+          <canvas id="oilRigCanvas"></canvas>
         </div>
       </div>
     </div>
@@ -1157,16 +1155,6 @@ function initThree() {
   const grid = new THREE.GridHelper(50, 30, 0x00d4ff, 0x0d2040);
   scene.add(grid);
 
-  // Factory skeleton pillars
-  [[-2,3],[-2,8],[10,3],[10,8]].forEach(([x,z]) => {
-    const pillar = new THREE.Mesh(
-      new THREE.BoxGeometry(0.3, 6, 0.3),
-      new THREE.MeshStandardMaterial({ color: 0x0f2a45, metalness: 0.6 })
-    );
-    pillar.position.set(x, 3, z);
-    scene.add(pillar);
-  });
-
   // Build meshes for existing twins
   updateThreeMeshes();
 
@@ -1638,34 +1626,215 @@ window.clearUploadHistory   = clearUploadHistory;
   }, 14000);
 })();
 
-// ─── 3D SCENE IFRAME LOAD / ERROR DETECTION ──────────────────────────────────
-(function() {
-  const iframe  = document.getElementById('scene3dIframe');
-  const loading = document.getElementById('scene3dLoading');
-  const blocked = document.getElementById('scene3dBlocked');
-  if (!iframe) return;
-  // Hide loader on load
-  iframe.addEventListener('load', () => {
-    if (loading) loading.style.display = 'none';
-    // Try to detect a blocked embed (blank content-security-policy / X-Frame-Options):
-    // If the iframe body is empty or throws, show fallback
+// ─── OIL RIG GLB LOADER (via backend proxy, no browser auth needed) ──────────
+(function () {
+  const TARGET_SCENE_ID = '23e501a370a44bafb225b1c7c9168e55';
+  const loadingEl = document.getElementById('scene3dLoading');
+  const blockedEl = document.getElementById('scene3dBlocked');
+  const msgEl     = document.getElementById('scene3dLoadMsg');
+  const errTitle  = document.getElementById('scene3dErrTitle');
+  const errMsg    = document.getElementById('scene3dErrMsg');
+  const canvas    = document.getElementById('oilRigCanvas');
+  if (!canvas) return;
+
+  function showError(title, msg) {
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (errTitle)  errTitle.textContent = title;
+    if (errMsg)    errMsg.textContent   = msg;
+    if (blockedEl) blockedEl.style.display = 'flex';
+  }
+
+  function setMsg(txt) { if (msgEl) msgEl.textContent = txt; }
+
+  async function loadOilRig() {
+    // ── Step 1: fetch scene config via backend ──────────────────────────
+    setMsg('Fetching scene config…');
+    let config;
     try {
-      const doc = iframe.contentDocument || iframe.contentWindow?.document;
-      if (!doc || doc.title === '' && doc.body && doc.body.innerHTML === '') {
-        if (loading) loading.style.display = 'none';
-        if (blocked) blocked.style.display = 'flex';
+      const r = await fetch(`${API}/model3d/scene`);
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        throw new Error(e.error || `HTTP ${r.status}`);
       }
-    } catch (e) {
-      // cross-origin — can't inspect; just hide loader
+      config = await r.json();
+    } catch (err) {
+      showError('Scene config unavailable', err.message);
+      return;
     }
-  });
-  // Timeout fallback — if still loading after 12s show blocked notice
-  setTimeout(() => {
-    if (loading && loading.style.display !== 'none') {
-      loading.style.display = 'none';
-      if (blocked) blocked.style.display = 'flex';
+
+    // ── Step 2: find the GLB file for our scene ─────────────────────────
+    setMsg('Locating Oil Rig model…');
+    let glbBlobPath = null;
+
+    // ADT 3D Scenes stores configs under config.configuration.scenes[]
+    // Each scene has a contentUrl or assets[].url
+    const scenes = config?.configuration?.scenes
+      || config?.scenes
+      || (Array.isArray(config) ? config : null);
+
+    if (scenes) {
+      for (const s of scenes) {
+        const sid = s.id || s.sceneId;
+        if (sid === TARGET_SCENE_ID || !TARGET_SCENE_ID) {
+          glbBlobPath = s.contentUrl || s.modelUrl
+            || (s.assets && s.assets[0] && s.assets[0].url)
+            || null;
+          if (glbBlobPath) break;
+        }
+      }
     }
-  }, 12000);
+
+    // Fallback: scan the blob container for any GLB matching "oil" or "rig"
+    if (!glbBlobPath) {
+      try {
+        setMsg('Scanning blob container for model…');
+        const listR = await fetch(`${API}/model3d/list`);
+        if (listR.ok) {
+          const { blobs } = await listR.json();
+          // Prefer files matching the scene ID, then "oil" or "rig"
+          const glbs = (blobs || []).filter(b => b.toLowerCase().endsWith('.glb'));
+          glbBlobPath =
+            glbs.find(b => b.includes(TARGET_SCENE_ID)) ||
+            glbs.find(b => /oil|rig/i.test(b)) ||
+            glbs[0] ||
+            null;
+        }
+      } catch (_) { /* ignore — try default name */ }
+    }
+
+    // Last resort: use scene ID as filename (ADT sometimes names blobs by sceneId)
+    if (!glbBlobPath) {
+      glbBlobPath = `${TARGET_SCENE_ID}.glb`;
+    }
+
+    // ── Step 3: fetch the GLB through the proxy ─────────────────────────
+    setMsg('Downloading 3D model…');
+    const proxyUrl = `${API}/model3d/blob?path=${encodeURIComponent(glbBlobPath)}`;
+
+    let arrayBuffer;
+    try {
+      const r = await fetch(proxyUrl);
+      if (!r.ok) {
+        const e = await r.json().catch(() => ({}));
+        throw new Error(e.error || `HTTP ${r.status}`);
+      }
+      arrayBuffer = await r.arrayBuffer();
+    } catch (err) {
+      showError('Model download failed', `${err.message} — the storage token may have expired. Run: az account get-access-token --resource https://storage.azure.com --query accessToken -o tsv`);
+      return;
+    }
+
+    // ── Step 4: render with Three.js ────────────────────────────────────
+    setMsg('Rendering…');
+    if (loadingEl) loadingEl.style.display = 'none';
+
+    const W = canvas.offsetWidth  || 600;
+    const H = canvas.offsetHeight || 560;
+
+    const oilRenderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    oilRenderer.setSize(W, H);
+    oilRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    oilRenderer.outputColorSpace = THREE.SRGBColorSpace;
+    oilRenderer.shadowMap.enabled = true;
+
+    const oilScene = new THREE.Scene();
+    oilScene.background = new THREE.Color('#070c18');
+    oilScene.fog = new THREE.FogExp2('#070c18', 0.008);
+
+    const oilCamera = new THREE.PerspectiveCamera(55, W / H, 0.1, 2000);
+    oilCamera.position.set(60, 40, 90);
+
+    // Lighting — mimic an offshore daylight feel inside the dark theme
+    oilScene.add(new THREE.AmbientLight(0xd0e8ff, 0.8));
+    const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
+    sun.position.set(80, 120, 60);
+    sun.castShadow = true;
+    oilScene.add(sun);
+    const rim = new THREE.DirectionalLight(0x00d4ff, 0.6);
+    rim.position.set(-60, 20, -80);
+    oilScene.add(rim);
+
+    // Grid floor
+    const grid2 = new THREE.GridHelper(400, 40, 0x00d4ff, 0x0d2040);
+    oilScene.add(grid2);
+
+    const oilControls = new OrbitControls(oilCamera, canvas);
+    oilControls.enableDamping = true;
+    oilControls.dampingFactor = 0.05;
+    oilControls.autoRotate = true;
+    oilControls.autoRotateSpeed = 0.4;
+    oilControls.minDistance = 10;
+    oilControls.maxDistance = 800;
+    oilControls.target.set(0, 10, 0);
+
+    // Parse GLB from ArrayBuffer
+    const loader = new GLTFLoader();
+    loader.parse(arrayBuffer, '', (gltf) => {
+      const model = gltf.scene;
+      // Auto-scale to fit viewport
+      const box = new THREE.Box3().setFromObject(model);
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z);
+      const scale = 80 / maxDim;
+      model.scale.setScalar(scale);
+      const center = box.getCenter(new THREE.Vector3());
+      model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+
+      // Material pass — enhance appearance in dark scene
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow    = true;
+          child.receiveShadow = true;
+          if (child.material) {
+            // Boost metalness / roughness for industrial look
+            child.material.metalness = Math.max(child.material.metalness || 0, 0.35);
+            child.material.roughness = Math.min(child.material.roughness ?? 1, 0.75);
+          }
+        }
+      });
+
+      oilScene.add(model);
+      oilControls.target.copy(new THREE.Vector3(0, (size.y * scale) / 4, 0));
+      oilCamera.position.set(size.x * scale, size.y * scale * 0.8, size.z * scale * 1.5);
+      oilControls.update();
+      logEvent('Oil Rig 3D model loaded from Azure Blob Storage');
+    }, (err) => {
+      showError('GLB parse error', err.message || String(err));
+    });
+
+    (function animateOil() {
+      requestAnimationFrame(animateOil);
+      oilControls.update();
+      oilRenderer.render(oilScene, oilCamera);
+    })();
+
+    // Resize handler
+    const shell = canvas.closest('.scene3d-shell');
+    if (shell) {
+      new ResizeObserver(() => {
+        const w = shell.offsetWidth;
+        const h = shell.offsetHeight;
+        oilCamera.aspect = w / h;
+        oilCamera.updateProjectionMatrix();
+        oilRenderer.setSize(w, h);
+      }).observe(shell);
+    }
+  }
+
+  // Kick off when the 3D Immersive screen becomes visible
+  const screen3 = document.getElementById('screen-3d');
+  if (screen3) {
+    new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.attributeName === 'class' && screen3.classList.contains('active')) {
+          loadOilRig();
+        }
+      }
+    }).observe(screen3, { attributes: true });
+
+    // If already active on page load
+    if (screen3.classList.contains('active')) loadOilRig();
+  }
 })();
 </script>
 </body>

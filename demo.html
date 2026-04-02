@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>OptimizedMind — Demo Reel</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#070c18;--bg1:#0d1428;--bg2:#131d38;
+  --cyan:#00d4ff;--orange:#ff8c42;--purple:#7b2dff;--red:#ff3d5a;--green:#27f5dc;
+  --text:#e0eaff;--muted:#6b8bb8;
+  --border:rgba(0,212,255,.18);
+}
+html,body{width:100%;height:100%;background:#000;overflow:hidden;font-family:'Space Grotesk',sans-serif;color:var(--text)}
+
+/* ── STAGE ── */
+#stage{position:fixed;inset:0;background:var(--bg0)}
+
+/* Progress bar */
+#progBar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--purple));z-index:100;transition:width .4s ease}
+
+/* Step counter */
+#stepBadge{
+  position:fixed;top:14px;right:18px;z-index:100;
+  font-family:'Orbitron',monospace;font-size:.72rem;letter-spacing:.1em;
+  color:var(--cyan);background:rgba(0,212,255,.08);
+  border:1px solid rgba(0,212,255,.25);border-radius:20px;padding:4px 14px;
+}
+
+/* Logo watermark */
+#logo{
+  position:fixed;top:14px;left:18px;z-index:100;
+  font-family:'Orbitron',monospace;font-size:.88rem;color:var(--text);
+  display:flex;align-items:center;gap:8px;
+}
+#logo span{color:var(--cyan)}
+#logo em{font-style:normal;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;
+  background:rgba(0,212,255,.09);border:1px solid rgba(0,212,255,.3);
+  color:var(--cyan);padding:2px 8px;border-radius:4px}
+
+
+
+/* Timeline dots */
+#timeline{
+  display:flex;gap:10px;justify-content:center;
+  position:fixed;bottom:5px;left:0;right:0;z-index:101;
+}
+.t-dot{
+  width:8px;height:8px;border-radius:50%;
+  background:rgba(0,212,255,.2);border:1px solid rgba(0,212,255,.4);
+  transition:all .4s;cursor:default;
+}
+.t-dot.active{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.t-dot.done{background:rgba(0,212,255,.5)}
+
+/* ── SCENE LAYERS (each slide) ── */
+.scene{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .7s ease}
+.scene.active{opacity:1;pointer-events:all}
+
+/* ─── et SCENE 1: GLB Upload ─── */
+#s1{background:var(--bg0);display:flex;align-items:center;justify-content:center}
+.upload-demo{
+  display:flex;flex-direction:column;align-items:center;gap:24px;
+  width:min(680px,90vw);
+}
+.upload-zone-demo{
+  width:100%;padding:40px;border:2px dashed rgba(0,212,255,.35);border-radius:16px;
+  background:rgba(13,20,40,.7);display:flex;flex-direction:column;align-items:center;gap:14px;
+  position:relative;overflow:hidden;
+}
+.upload-zone-demo::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 60%,rgba(0,212,255,.07),transparent 70%);
+}
+.upload-icon{font-size:3.6rem;animation:floatY 3s ease-in-out infinite}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.upload-filename{
+  font-family:'Orbitron',monospace;font-size:.9rem;color:var(--cyan);
+  background:rgba(0,212,255,.07);border:1px solid rgba(0,212,255,.25);
+  padding:8px 20px;border-radius:8px;letter-spacing:.06em;
+}
+.upload-progress-wrap{width:100%;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+#s1-progress{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:3px;width:0;transition:width .1s linear}
+.upload-status{font-size:.85rem;color:var(--muted);min-height:1.4em;text-align:center}
+
+/* 3D wireframe model preview */
+.model-preview{
+  width:100%;height:220px;border-radius:12px;
+  border:1px solid rgba(0,212,255,.18);
+  background:var(--bg1);
+  display:none;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.model-preview.visible{display:flex}
+#modelCanvas{width:100%;height:100%;display:block;border-radius:12px}
+
+/* ─── SCENE 2: Dashboard ─── */
+#s2{background:var(--bg0);padding:70px 32px 120px;overflow:hidden}
+.dash-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  grid-template-rows:auto auto auto;
+  gap:14px;max-width:1100px;margin:0 auto;
+}
+.d-title{
+  grid-column:1/-1;
+  font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--cyan);
+  margin-bottom:4px;letter-spacing:.08em;text-align:center;
+}
+.d-subtitle{grid-column:1/-1;text-align:center;color:var(--muted);font-size:.82rem;margin-bottom:6px}
+.stat-card{
+  background:rgba(0,212,255,.04);border-radius:12px;padding:16px 18px;
+  border-top:2px solid;position:relative;overflow:hidden;
+}
+.stat-card::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 100% 0%,rgba(0,212,255,.07),transparent 60%);
+}
+.stat-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px}
+.stat-val{font-family:'Orbitron',monospace;font-size:2rem;font-weight:700;line-height:1}
+.stat-trend{font-size:.75rem;margin-top:5px}
+.stat-trend.up{color:var(--green)}
+.stat-trend.down{color:var(--red)}
+.stat-trend.warn{color:var(--orange)}
+
+.chart-card{
+  grid-column:span 2;background:rgba(13,20,40,.85);border-radius:12px;
+  border:1px solid rgba(0,212,255,.12);padding:14px 16px;
+  height:140px;position:relative;overflow:hidden;
+}
+.chart-label{font-size:.74rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:8px}
+#sparkWrap{position:relative;height:90px}
+canvas.spark{position:absolute;inset:0;width:100%;height:100%}
+
+.alert-card{
+  grid-column:1/-1;border-radius:12px;padding:14px 18px;
+  border-left:4px solid var(--red);background:rgba(255,61,90,.06);
+  display:flex;align-items:center;gap:14px;
+}
+.alert-pulse{
+  width:14px;height:14px;border-radius:50%;background:var(--red);
+  box-shadow:0 0 0 0 rgba(255,61,90,.5);
+  animation:pulse 1.4s ease-out infinite;flex-shrink:0;
+}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,61,90,.5)}70%{box-shadow:0 0 0 12px rgba(255,61,90,0)}100%{box-shadow:0 0 0 0 rgba(255,61,90,0)}}
+.alert-text{font-size:.88rem;color:var(--text)}
+.alert-text strong{color:var(--red)}
+
+/* ─── SCENE 3: Chat ─── */
+#s3{background:var(--bg0);display:flex;align-items:center;justify-content:center;padding:70px 20px 130px}
+.chat-demo{width:min(680px,90vw);display:flex;flex-direction:column;gap:0}
+.chat-header{
+  background:var(--bg2);border-radius:16px 16px 0 0;
+  border:1px solid rgba(0,212,255,.18);border-bottom:none;
+  padding:14px 20px;display:flex;align-items:center;gap:12px;
+}
+.chat-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--cyan),var(--purple));
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;
+}
+.chat-name{font-family:'Orbitron',monospace;font-size:.82rem;color:var(--cyan)}
+.chat-status{font-size:.72rem;color:var(--green);letter-spacing:.05em}
+.chat-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;animation:blink 1.2s step-end infinite}
+.chat-body{
+  background:rgba(13,20,40,.95);border:1px solid rgba(0,212,255,.14);border-top:none;border-bottom:none;
+  padding:18px 18px;min-height:240px;display:flex;flex-direction:column;gap:12px;
+}
+.msg{display:flex;gap:10px;align-items:flex-end}
+.msg.user{flex-direction:row-reverse}
+.msg-bubble{
+  padding:10px 15px;border-radius:14px;max-width:80%;font-size:.89rem;line-height:1.5;
+}
+.msg.bot .msg-bubble{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.18);color:var(--text)}
+.msg.user .msg-bubble{background:rgba(123,45,255,.18);border:1px solid rgba(123,45,255,.3);color:var(--text)}
+.msg-ava{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.msg.bot .msg-ava{background:linear-gradient(135deg,var(--cyan),var(--purple))}
+.msg.user .msg-ava{background:rgba(123,45,255,.3)}
+.typing{display:flex;gap:5px;align-items:center;padding:10px 15px}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:typingDot 1.2s ease-in-out infinite}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes typingDot{0%,80%,100%{transform:scale(.8);opacity:.5}40%{transform:scale(1.1);opacity:1}}
+.chat-input-bar{
+  background:rgba(7,12,24,.97);border:1px solid rgba(0,212,255,.18);
+  border-radius:0 0 16px 16px;padding:12px 16px;
+  display:flex;align-items:center;gap:10px;
+}
+.chat-inp{
+  flex:1;background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);
+  border-radius:8px;padding:9px 14px;font-size:.87rem;color:var(--text);
+  font-family:'Space Grotesk',sans-serif;outline:none;caret-color:var(--cyan);
+}
+.chat-send{
+  width:36px;height:36px;border-radius:8px;border:none;
+  background:var(--cyan);color:#070c18;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+}
+
+/* ─── SCENE 4: VR / 3D Immersive ─── */
+#s4{background:var(--bg0);display:flex;align-items:center;justify-content:center;padding:70px 20px 130px}
+.vr-demo{width:min(780px,92vw);display:flex;flex-direction:column;gap:16px}
+.vr-header{
+  display:flex;align-items:center;gap:14px;
+  font-family:'Orbitron',monospace;font-size:1rem;color:var(--cyan);
+}
+.vr-badge{
+  font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;
+  background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);
+  color:var(--cyan);padding:3px 10px;border-radius:20px;
+}
+.vr-viewport{
+  width:100%;height:420px;border-radius:14px;
+  border:2px solid rgba(0,212,255,.18);
+  background:#0a1628;position:relative;overflow:hidden;
+}
+#vrCanvas3d{width:100%;height:100%;display:block}
+.vr-hud{
+  position:absolute;top:12px;left:12px;right:12px;
+  display:flex;justify-content:space-between;align-items:center;
+  pointer-events:none;
+}
+.vr-hud-badge{
+  font-family:'Orbitron',monospace;font-size:.68rem;
+  background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.3);
+  color:var(--cyan);padding:4px 12px;border-radius:20px;letter-spacing:.08em;
+}
+.vr-crosshair{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:24px;height:24px;pointer-events:none;
+}
+.vr-crosshair::before,.vr-crosshair::after{
+  content:'';position:absolute;background:rgba(0,212,255,.7);border-radius:1px;
+}
+.vr-crosshair::before{width:2px;height:100%;left:50%;transform:translateX(-50%)}
+.vr-crosshair::after{height:2px;width:100%;top:50%;transform:translateY(-50%)}
+.vr-tooltip{
+  position:absolute;top:25%;left:58%;
+  background:rgba(13,20,40,.9);border:1px solid rgba(0,212,255,.3);
+  border-radius:8px;padding:8px 14px;font-size:.8rem;min-width:160px;
+  opacity:0;animation:fadeInDelay 1s 1.5s forwards;
+}
+@keyframes fadeInDelay{to{opacity:1}}
+.vr-tooltip-label{font-family:'Orbitron',monospace;font-size:.65rem;color:var(--cyan);margin-bottom:4px;letter-spacing:.07em}
+.vr-tooltip-val{color:var(--text);font-size:.82rem}
+
+/* ─── SCENE 5: AI Anomaly Alert ─── */
+#s5{background:var(--bg0);display:flex;align-items:center;justify-content:center;padding:70px 20px 130px}
+.anomaly-demo{width:min(720px,92vw);display:flex;flex-direction:column;gap:18px}
+.anomaly-header{font-family:'Orbitron',monospace;font-size:1.05rem;color:var(--text);display:flex;align-items:center;gap:12px}
+.anomaly-header .dot{width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red);animation:pulse 1.3s ease-out infinite;flex-shrink:0}
+.timeline-card{
+  background:rgba(13,20,40,.88);border:1px solid rgba(0,212,255,.12);
+  border-radius:14px;padding:18px 22px;
+}
+.tl-item{display:flex;gap:16px;align-items:flex-start;padding:10px 0;position:relative}
+.tl-item:not(:last-child)::after{
+  content:'';position:absolute;left:15px;top:28px;bottom:-10px;
+  width:2px;background:rgba(0,212,255,.12);
+}
+.tl-dot{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:.85rem;margin-top:1px;
+}
+.tl-dot.ok{background:rgba(39,245,220,.12);border:2px solid var(--green)}
+.tl-dot.warn{background:rgba(255,140,66,.12);border:2px solid var(--orange)}
+.tl-dot.crit{background:rgba(255,61,90,.14);border:2px solid var(--red);box-shadow:0 0 10px rgba(255,61,90,.3)}
+.tl-info{flex:1}
+.tl-time{font-family:'Orbitron',monospace;font-size:.68rem;color:var(--muted);letter-spacing:.07em;margin-bottom:3px}
+.tl-title{font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:3px}
+.tl-desc{font-size:.8rem;color:var(--muted);line-height:1.5}
+
+.prediction-bar{
+  background:rgba(13,20,40,.88);border:1px solid rgba(255,61,90,.2);
+  border-radius:14px;padding:18px 22px;display:flex;align-items:center;gap:18px;
+  border-left:4px solid var(--red);
+}
+.pred-icon{font-size:2.4rem;flex-shrink:0}
+.pred-text .pred-label{font-family:'Orbitron',monospace;font-size:.72rem;color:var(--red);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.pred-text .pred-val{font-size:1.5rem;font-weight:700;color:var(--text);margin-bottom:3px}
+.pred-text .pred-sub{font-size:.8rem;color:var(--muted);line-height:1.5}
+.confidence-bar{
+  background:rgba(13,20,40,.88);border:1px solid rgba(0,212,255,.12);
+  border-radius:14px;padding:16px 22px;
+}
+.conf-label{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.conf-track{height:10px;background:rgba(255,255,255,.06);border-radius:5px;overflow:hidden}
+#confFill{height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,var(--orange),var(--red));transition:width 2s ease 0.5s}
+.conf-pct{font-family:'Orbitron',monospace;font-size:1.2rem;color:var(--red);margin-top:6px;font-weight:700}
+
+/* ─── TRANSITION OVERLAY ─── */
+#transition{
+  position:fixed;inset:0;z-index:200;
+  background:var(--bg0);opacity:0;pointer-events:none;
+  transition:opacity .45s ease;
+}
+#transition.fade-in{opacity:1;pointer-events:all}
+#transition.fade-out{opacity:0;pointer-events:none}
+
+/* ─── INTRO SCREEN ─── */
+#intro{
+  position:fixed;inset:0;z-index:300;background:var(--bg0);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  text-align:center;padding:20px;
+}
+.intro-logo{font-family:'Orbitron',monospace;font-size:2.6rem;font-weight:900;color:var(--text);line-height:1.2}
+.intro-logo span{color:var(--cyan);text-shadow:0 0 30px rgba(0,212,255,.6)}
+.intro-sub{font-size:1.05rem;color:var(--muted);max-width:500px;line-height:1.6}
+.intro-sub strong{color:var(--text)}
+.intro-btn{
+  margin-top:10px;padding:14px 40px;
+  background:var(--cyan);color:#070c18;
+  font-family:'Orbitron',monospace;font-weight:700;font-size:.95rem;letter-spacing:.08em;
+  border:none;border-radius:10px;cursor:pointer;
+  box-shadow:0 0 28px rgba(0,212,255,.45);
+  transition:transform .18s,box-shadow .18s;
+}
+.intro-btn:hover{transform:scale(1.04);box-shadow:0 0 40px rgba(0,212,255,.65)}
+.intro-tagline{font-size:.8rem;color:var(--muted);opacity:.7;letter-spacing:.1em;text-transform:uppercase}
+/* animated gradient border accent */
+.intro-accent{
+  width:200px;height:3px;border-radius:2px;
+  background:linear-gradient(90deg,var(--cyan),var(--purple),var(--cyan));
+  background-size:200%;
+  animation:shift 3s linear infinite;
+}
+@keyframes shift{0%{background-position:0%}100%{background-position:200%}}
+
+/* ─── SKIP / REPLAY controls ─── */
+#controls{
+  position:fixed;bottom:28px;right:22px;z-index:102;
+  display:none;flex-direction:column;gap:8px;
+}
+.ctrl-btn{
+  padding:6px 14px;border-radius:8px;font-size:.75rem;font-family:'Orbitron',monospace;
+  letter-spacing:.06em;border:1px solid rgba(0,212,255,.3);
+  background:rgba(7,12,24,.85);color:var(--cyan);cursor:pointer;
+  transition:background .2s;
+}
+.ctrl-btn:hover{background:rgba(0,212,255,.12)}
+
+/* animated bg stars */
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.star{position:absolute;border-radius:50%;background:#fff;opacity:0;animation:twinkle linear infinite}
+@keyframes twinkle{0%,100%{opacity:0}50%{opacity:.6}}
+</style>
+</head>
+<body>
+
+<!-- Starfield -->
+<div id="stars"></div>
+
+<!-- Intro -->
+<div id="intro">
+  <div class="intro-accent"></div>
+  <div class="intro-logo">Optimized<span>Mind</span></div>
+  <p class="intro-sub">
+    <strong>Digital Twin Platform</strong><br>
+    Une démonstration complète en 5 étapes —<br>
+    upload, dashboard temps réel, IA, VR et prédiction d'anomalies.
+  </p>
+  <button class="intro-btn" onclick="startDemo()">▶ Lancer la démo</button>
+  <div class="intro-tagline">Powered by Azure Digital Twins · Deloitte</div>
+  <div class="intro-accent"></div>
+</div>
+
+<!-- Progress bar -->
+<div id="progBar" style="width:0%"></div>
+
+<!-- Step badge -->
+<div id="stepBadge" style="display:none">ÉTAPE <span id="stepNum">1</span> / 5</div>
+
+<!-- Logo watermark -->
+<div id="logo" style="display:none">
+  Optimized<span>Mind</span>&nbsp;<em>DEMO</em>
+</div>
+
+<!-- Transition overlay -->
+<div id="transition"></div>
+
+<!-- ═══════ SCENE 1: GLB Upload ═══════ -->
+<div class="scene" id="s1">
+  <div class="upload-demo">
+    <div style="font-family:'Orbitron',monospace;font-size:1.1rem;color:var(--cyan);letter-spacing:.08em;text-align:center">
+      UPLOAD DU MODÈLE 3D
+    </div>
+    <div class="upload-zone-demo">
+      <div class="upload-icon">📦</div>
+      <div class="upload-filename">oil_riglow.glb</div>
+      <div class="upload-progress-wrap">
+        <div id="s1-progress"></div>
+      </div>
+      <div class="upload-status" id="s1-status">En attente…</div>
+    </div>
+    <div class="model-preview" id="s1-preview">
+      <canvas id="modelCanvas"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SCENE 2: Dashboard ═══════ -->
+<div class="scene" id="s2">
+  <div class="dash-grid">
+    <div class="d-title">⚙ DASHBOARD — OIL RIG TEMPS RÉEL</div>
+    <div class="d-subtitle">Données live · Azure Digital Twins · Des-ADT-instance.wcus</div>
+
+    <div class="stat-card" style="border-color:var(--orange)">
+      <div class="stat-label">Température moteur</div>
+      <div class="stat-val" style="color:var(--orange)" id="dTemp">—</div>
+      <div class="stat-trend warn" id="dTempTrend">↑ +3.2°C / 5min</div>
+    </div>
+    <div class="stat-card" style="border-color:var(--cyan)">
+      <div class="stat-label">Pression pompe</div>
+      <div class="stat-val" style="color:var(--cyan)" id="dPres">—</div>
+      <div class="stat-trend up" id="dPresTrend">● Nominal</div>
+    </div>
+    <div class="stat-card" style="border-color:var(--green)">
+      <div class="stat-label">Performance globale</div>
+      <div class="stat-val" style="color:var(--green)" id="dPerf">—</div>
+      <div class="stat-trend up">↑ +1.8% vs hier</div>
+    </div>
+    <div class="stat-card" style="border-color:var(--purple)">
+      <div class="stat-label">Twins actifs</div>
+      <div class="stat-val" style="color:var(--purple)">5</div>
+      <div class="stat-trend up">● Drilling / Engine / Crane…</div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-label">Température — 24h</div>
+      <div id="sparkWrap"><canvas class="spark" id="sparkTemp"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-label">Pression pompe — 24h</div>
+      <div id="sparkWrap2" style="position:relative;height:90px"><canvas class="spark" id="sparkPres"></canvas></div>
+    </div>
+
+    <div class="alert-card">
+      <div class="alert-pulse"></div>
+      <div class="alert-text">
+        <strong>⚠ ALERTE ACTIVE</strong> — UpperDeck · Température hors seuil (87°C).
+        Inspection recommandée dans les prochaines <strong>2 heures</strong>.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SCENE 3: Chat AI ═══════ -->
+<div class="scene" id="s3">
+  <div class="chat-demo">
+    <div class="chat-header">
+      <div class="chat-avatar">🤖</div>
+      <div>
+        <div class="chat-name">OptimizedMind AI</div>
+        <div class="chat-status"><span class="chat-dot"></span>En ligne · Azure OpenAI</div>
+      </div>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="msg bot">
+        <div class="msg-ava">🤖</div>
+        <div class="msg-bubble">Bonjour ! Je suis connecté à votre jumeau numérique Oil Rig. Posez-moi n'importe quelle question sur vos équipements.</div>
+      </div>
+    </div>
+    <div class="chat-input-bar">
+      <input class="chat-inp" id="chatInp" value="" readonly placeholder="Tapez votre message…"/>
+      <button class="chat-send">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SCENE 4: VR / 3D Immersive ═══════ -->
+<div class="scene" id="s4">
+  <div class="vr-demo">
+    <div class="vr-header">
+      <span>VR IMMERSIVE — OIL RIG 3D</span>
+      <span class="vr-badge">● LIVE</span>
+    </div>
+    <div class="vr-viewport">
+      <canvas id="vrCanvas3d"></canvas>
+      <div class="vr-hud">
+        <span class="vr-hud-badge">⬡ Oil Rig 3D · Scene Active</span>
+        <span class="vr-hud-badge" id="vrFps3d">60 FPS</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+      <div class="stat-card" style="border-top-color:var(--cyan);padding:10px 14px">
+        <div class="stat-label" style="font-size:.65rem">Drilling</div>
+        <div class="stat-val" style="font-size:1.2rem;color:var(--green)">OK</div>
+      </div>
+      <div class="stat-card" style="border-top-color:var(--orange);padding:10px 14px">
+        <div class="stat-label" style="font-size:.65rem">Engine</div>
+        <div class="stat-val" style="font-size:1.2rem;color:var(--orange)">82°C</div>
+      </div>
+      <div class="stat-card" style="border-top-color:var(--red);padding:10px 14px">
+        <div class="stat-label" style="font-size:.65rem">UpperDeck</div>
+        <div class="stat-val" style="font-size:1.2rem;color:var(--red)">87°C</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SCENE 5: AI Anomaly Prediction ═══════ -->
+<div class="scene" id="s5">
+  <div class="anomaly-demo">
+    <div class="anomaly-header">
+      <span class="dot"></span>
+      DÉTECTION D'ANOMALIE — IA PRÉDICTIVE
+    </div>
+
+    <div class="timeline-card">
+      <div class="tl-item">
+        <div class="tl-dot ok">✓</div>
+        <div class="tl-info">
+          <div class="tl-time">J-5 · 09:14</div>
+          <div class="tl-title">Fonctionnement nominal</div>
+          <div class="tl-desc">Engine · Température stable à 71°C · Pression 185 bar</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot warn">!</div>
+        <div class="tl-info">
+          <div class="tl-time">J-3 · 14:07</div>
+          <div class="tl-title">Signal faible détecté</div>
+          <div class="tl-desc">Micro-vibrations anormales · IA flag interne (non visible opérateur)</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot warn">!</div>
+        <div class="tl-info">
+          <div class="tl-time">J-2 · 22:45</div>
+          <div class="tl-title">Dérive thermique progressive</div>
+          <div class="tl-desc">+6°C sur 12h · Corrélation détectée avec pattern de panne connu (base de 4 000 incidents)</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot crit" style="animation:pulse 1.3s ease-out infinite">🔴</div>
+        <div class="tl-info">
+          <div class="tl-time">MAINTENANT · <span style="color:var(--red)">ALERTE IA</span></div>
+          <div class="tl-title" style="color:var(--red)">Panne probable dans ≈ 48h</div>
+          <div class="tl-desc">Modèle LSTM · Confiance 94% · Composant : roulement moteur gauche · Coût évité estimé : <strong style="color:var(--green)">€280 000</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="prediction-bar">
+      <div class="pred-icon">🧠</div>
+      <div class="pred-text">
+        <div class="pred-label">Prédiction IA · LSTM Time-Series</div>
+        <div class="pred-val">Panne dans ~48h</div>
+        <div class="pred-sub">Roulement moteur gauche · Oil Rig · Maintenance préventive recommandée MAINTENANT</div>
+      </div>
+    </div>
+
+    <div class="confidence-bar">
+      <div class="conf-label">Niveau de confiance</div>
+      <div class="conf-track"><div id="confFill"></div></div>
+      <div class="conf-pct" id="confPct">0%</div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- Timeline dots -->
+<div id="timeline" style="display:none">
+  <div class="t-dot active" id="td1"></div>
+  <div class="t-dot" id="td2"></div>
+  <div class="t-dot" id="td3"></div>
+  <div class="t-dot" id="td4"></div>
+  <div class="t-dot" id="td5"></div>
+</div>
+
+<!-- Controls -->
+<div id="controls">
+  <button class="ctrl-btn" onclick="prevScene()">⏮ Précédent</button>
+  <button class="ctrl-btn" onclick="skipScene()">⏭ Suivant</button>
+  <button class="ctrl-btn" onclick="restartDemo()">↺ Restart</button>
+</div>
+
+<script>
+// ── Stars ─────────────────────────────────────────────────────────
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div');s.className='star';
+    const sz=Math.random()*2+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;
+      animation-duration:${3+Math.random()*5}s;animation-delay:${Math.random()*6}s`;
+    c.appendChild(s);
+  }
+})();
+
+// ── Demo state ───────────────────────────────────────────────────
+const STEPS = [
+  { id:'s1', duration:22000 },
+  { id:'s2', duration:22000 },
+  { id:'s3', duration:27000 },
+  { id:'s4', duration:22000 },
+  { id:'s5', duration:27000 },
+];
+
+let currentStep = -1;
+let stepTimer = null;
+let demoRunning = false;
+
+function startDemo(){
+  document.getElementById('intro').style.display='none';
+  document.getElementById('stepBadge').style.display='block';
+  document.getElementById('logo').style.display='flex';
+  document.getElementById('timeline').style.display='flex';
+  document.getElementById('controls').style.display='flex';
+  demoRunning = true;
+  goToStep(0);
+}
+
+function goToStep(idx){
+  if(idx >= STEPS.length){ showOutro(); return; }
+  const tr = document.getElementById('transition');
+  tr.classList.add('fade-in');
+  setTimeout(()=>{
+    // hide all scenes
+    document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+    currentStep = idx;
+    const step = STEPS[idx];
+    // show scene
+    document.getElementById(step.id).classList.add('active');
+    // update UI
+    document.getElementById('stepNum').textContent = idx+1;
+    document.getElementById('progBar').style.width = ((idx+1)/STEPS.length*100)+'%';
+    // timeline dots
+    for(let i=0;i<5;i++){
+      const d=document.getElementById('td'+(i+1));
+      d.classList.remove('active','done');
+      if(i<idx)d.classList.add('done');
+      else if(i===idx)d.classList.add('active');
+    }
+    // run step animation
+    runStepAnim(idx);
+    tr.classList.remove('fade-in');
+    // auto advance
+    if(stepTimer) clearTimeout(stepTimer);
+    stepTimer = setTimeout(()=>goToStep(idx+1), step.duration);
+  }, 450);
+}
+
+function prevScene(){ if(currentStep > 0){ if(stepTimer) clearTimeout(stepTimer); goToStep(currentStep-1); } }
+function skipScene(){ if(stepTimer) clearTimeout(stepTimer); goToStep(currentStep+1); }
+function restartDemo(){ if(stepTimer) clearTimeout(stepTimer); currentStep=-1; goToStep(0); }
+
+// ── STEP ANIMATIONS ────────────────────────────────────────────────
+function runStepAnim(idx){
+  [s1Anim, s2Anim, s3Anim, s4Anim, s5Anim][idx]();
+}
+
+// STEP 1 — Upload animation
+function s1Anim(){
+  const bar = document.getElementById('s1-progress');
+  const status = document.getElementById('s1-status');
+  const preview = document.getElementById('s1-preview');
+  bar.style.width='0'; bar.style.transition='none';
+  preview.classList.remove('visible');
+  status.textContent='Connexion au serveur…';
+
+  const messages=[
+    [800,'Envoi de oil_riglow.glb…'],
+    [1600,'Traitement Azure Blob Storage…'],
+    [2800,'Parsing du modèle 3D…'],
+    [4200,'Génération du jumeau numérique…'],
+    [5400,'✅ Modèle chargé avec succès !']
+  ];
+  messages.forEach(([t,m])=>setTimeout(()=>{status.textContent=m},t));
+
+  // progress bar
+  setTimeout(()=>{ bar.style.transition='width 5s cubic-bezier(.4,0,.2,1)'; bar.style.width='100%'; },200);
+
+  // show 3D preview
+  setTimeout(()=>{
+    preview.classList.add('visible');
+    initModelPreview();
+  },5600);
+}
+
+function initModelPreview(){
+  const c=document.getElementById('modelCanvas');
+  const W=c.offsetWidth||600,H=c.offsetHeight||220;
+  const gl=c.getContext('webgl')||c.getContext('experimental-webgl');
+  if(!gl){ c.getContext('2d')?.fillText('3D Preview',W/2,H/2); return; }
+  // simple wireframe oil rig silhouette via 2D fallback
+  c.getContext && renderPreview2D(c,W,H);
+}
+
+function renderPreview2D(c,W,H){
+  c.width=W;c.height=H;
+  const ctx=c.getContext('2d');
+  let t=0;
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#070c18';ctx.fillRect(0,0,W,H);
+    // grid
+    ctx.strokeStyle='rgba(0,212,255,.1)';ctx.lineWidth=1;
+    for(let x=0;x<W;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    // rotating oil rig silhouette
+    const cx=W/2,cy=H/2+10,s=Math.min(W,H)*0.35;
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(t*0.005);
+    ctx.strokeStyle='rgba(0,212,255,.85)';ctx.lineWidth=1.5;
+    // base platform
+    ctx.beginPath();
+    ctx.rect(-s*.7,-s*.15,s*1.4,s*.3);ctx.stroke();
+    // legs
+    [-.55,-.15,.25,.65].forEach(x=>{
+      ctx.beginPath();ctx.moveTo(x*s,-s*.15);ctx.lineTo(x*s,s*.5);ctx.stroke();
+    });
+    // derrick
+    ctx.beginPath();ctx.moveTo(-s*.1,-s*.15);ctx.lineTo(0,-s*.85);ctx.lineTo(s*.1,-s*.15);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-s*.08,-s*.4);ctx.lineTo(s*.08,-s*.4);ctx.stroke();
+    // crane
+    ctx.beginPath();ctx.moveTo(-s*.5,-s*.15);ctx.lineTo(-s*.7,-s*.7);ctx.lineTo(-s*.3,-s*.7);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-s*.7,-s*.7);ctx.lineTo(-s*.7,-s*.5+Math.sin(t*.05)*10);ctx.stroke();
+    // glow
+    ctx.shadowColor='#00d4ff';ctx.shadowBlur=12;
+    ctx.strokeStyle='rgba(0,212,255,.4)';
+    ctx.beginPath();ctx.arc(0,-s*.5,s*.05,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+    t++;
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// STEP 2 — Dashboard animation
+let s2Interval=null;
+function s2Anim(){
+  if(s2Interval) clearInterval(s2Interval);
+  const update=()=>{
+    document.getElementById('dTemp').textContent=(78+Math.random()*12).toFixed(1)+'°C';
+    document.getElementById('dPres').textContent=(182+Math.random()*8).toFixed(0)+' bar';
+    document.getElementById('dPerf').textContent=(91+Math.random()*5).toFixed(1)+'%';
+  };
+  update();
+  s2Interval=setInterval(update,1400);
+  drawSparkline('sparkTemp','rgba(255,140,66,.8)',55,25,12);
+  drawSparkline('sparkPres','rgba(0,212,255,.8)',175,10,24);
+}
+function drawSparkline(id,color,base,amp,pts){
+  const c=document.getElementById(id);
+  if(!c)return;
+  const p=c.parentElement;
+  c.width=p.offsetWidth||400;c.height=p.offsetHeight||90;
+  const W=c.width,H=c.height,ctx=c.getContext('2d');
+  let data=Array.from({length:pts},()=>base+Math.random()*amp-amp/2);
+  let t=0;
+  function frame(){
+    ctx.clearRect(0,0,W,H);
+    data.push(base+Math.random()*amp-amp/2);data.shift();
+    const mn=Math.min(...data),mx=Math.max(...data);
+    const norm=v=>(1-(v-mn)/(mx-mn||1))*(H-14)+7;
+    ctx.beginPath();
+    data.forEach((v,i)=>{
+      const x=i*(W/(pts-1)),y=norm(v);
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+    });
+    // fill
+    ctx.save();
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+    ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();
+    ctx.fillStyle=color.replace('.8',',.1');ctx.fill();
+    ctx.restore();
+    t++;
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+// STEP 3 — Chat animation
+const chatMsgs=[
+  {role:'user', text:'Give me the properties of the engine.', delay:1200},
+  {role:'bot',  text:'🔍 Retrieving engine twin data…', delay:2400, typing:true, typingMs:1300},
+  {role:'bot',  text:'⚙️ <strong>Engine — Digital Twin Properties</strong><br>• Type: Diesel 4-stroke V12<br>• Current temp: <strong>82°C</strong> / Max: 90°C<br>• Pressure: <strong>186 bar</strong><br>• RPM: <strong>1 450 rpm</strong><br>• Status: <strong style="color:#27f5dc">Operational</strong><br>• Last maintenance: 14 days ago', delay:3900},
+  {role:'user', text:'We feel some abnormal vibrations on the engine, what may be the causes?', delay:7200},
+  {role:'bot',  text:'🔍 Analysing vibration patterns…', delay:8600, typing:true, typingMs:1400},
+  {role:'bot',  text:'⚠️ Abnormal vibrations on the engine may indicate:<br>• <strong>Worn or damaged bearings</strong> (most likely — LSTM confidence 87%)<br>• Loose mounting bolts or misaligned shaft<br>• Imbalanced rotating components<br>• Cavitation in the fuel pump<br><br>🧠 AI recommendation: inspect the <strong>left bearing</strong> as a priority.', delay:10200},
+  {role:'user', text:'Who should we contact for these issues with the engine?', delay:15000},
+  {role:'bot',  text:'🔍 Looking up maintenance contacts…', delay:16200, typing:true, typingMs:1000},
+  {role:'bot',  text:'📋 <strong>Recommended contacts:</strong><br>• <strong>On-site engineer:</strong> Ahmed R. — ext. 412<br>• <strong>Maintenance team lead:</strong> Marc D. — ext. 208<br>• <strong>OEM support (24/7):</strong> +1 800 555 0193<br>• <strong>Deloitte asset team:</strong> optimizedmind@deloitte.com<br><br>⚡ Ticket auto-created: <strong>#INC-2026-0847</strong>', delay:17400},
+  {role:'user', text:'What are the dimensions of the engine?', delay:21000},
+  {role:'bot',  text:'🔍 Fetching 3D model metadata…', delay:22200, typing:true, typingMs:1000},
+  {role:'bot',  text:'📐 <strong>Engine — Dimensions (from GLB model)</strong><br>• Length: <strong>3.20 m</strong><br>• Width: <strong>1.45 m</strong><br>• Height: <strong>1.80 m</strong><br>• Dry weight: <strong>4 200 kg</strong><br>• Bounding box volume: <strong>8.35 m³</strong>', delay:23400},
+];
+function s3Anim(){
+  const body=document.getElementById('chatBody');
+  const inp=document.getElementById('chatInp');
+  // reset
+  body.innerHTML=`<div class="msg bot"><div class="msg-ava">🤖</div><div class="msg-bubble">Bonjour ! Je suis connecté à votre jumeau numérique Oil Rig. Posez-moi n'importe quelle question.</div></div>`;
+  inp.value='';
+  chatMsgs.forEach(m=>{
+    setTimeout(()=>{
+      if(m.role==='user') inp.value=m.text;
+      if(m.typing){
+        const div=document.createElement('div');div.className='msg bot';
+        div.innerHTML=`<div class="msg-ava">🤖</div><div class="msg-bubble typing" id="typingBubble"><span></span><span></span><span></span></div>`;
+        body.appendChild(div);body.scrollTop=body.scrollHeight;
+        setTimeout(()=>div.remove(),m.typingMs||1200);
+      } else {
+        if(m.role==='user') inp.value='';
+        const div=document.createElement('div');div.className=`msg ${m.role}`;
+        const ava=m.role==='bot'?'🤖':'👩‍💼';
+        div.innerHTML=`<div class="msg-ava">${ava}</div><div class="msg-bubble">${m.text}</div>`;
+        body.appendChild(div);body.scrollTop=body.scrollHeight;
+      }
+    },m.delay);
+  });
+}
+
+// STEP 4 — VR animation
+function s4Anim(){
+  const c = document.getElementById('vrCanvas3d');
+  c.width = c.offsetWidth || 780;
+  c.height = c.offsetHeight || 420;
+  const W = c.width, H = c.height;
+  const ctx = c.getContext('2d');
+
+  // ── 3D projection ──
+  const FOV = 600;
+  function proj(x,y,z,rotY,rotX){
+    // rotateY
+    const cosY=Math.cos(rotY), sinY=Math.sin(rotY);
+    const x1 = x*cosY - z*sinY;
+    const z1 = x*sinY + z*cosY;
+    // rotateX
+    const cosX=Math.cos(rotX), sinX=Math.sin(rotX);
+    const y2 = y*cosX - z1*sinX;
+    const z2 = y*sinX + z1*cosX;
+    const scale = FOV/(FOV+z2+300);
+    return { sx: W*0.52 + x1*scale, sy: H*0.48 + y2*scale, scale };
+  }
+
+  // ── Structure edges: [x1,y1,z1, x2,y2,z2, color, alpha] ──
+  const G = '#c8a84b'; // gold
+  const C = '#27c5dc'; // cyan
+  const R = '#ff3d5a'; // red
+  const edges = [
+    // Main deck platform (-200..200 x, y=0, z=-120..120)
+    [-200,0,-120, 200,0,-120, G,.7],
+    [-200,0, 120, 200,0, 120, G,.7],
+    [-200,0,-120,-200,0, 120, G,.7],
+    [ 200,0,-120, 200,0, 120, G,.7],
+    // deck cross
+    [-200,0,-120, 200,0, 120, G,.3],
+    [ 200,0,-120,-200,0, 120, G,.3],
+    // second inner deck at y=-15
+    [-140,-15,-80, 140,-15,-80, G,.5],
+    [-140,-15, 80, 140,-15, 80, G,.5],
+    [-140,-15,-80,-140,-15, 80, G,.5],
+    [ 140,-15,-80, 140,-15, 80, G,.5],
+    // Derrick tower (tall)
+    [-30,-15,-20,  30,-15,-20, G,.8],
+    [-30,-15, 20,  30,-15, 20, G,.8],
+    [-30,-15,-20, -30,-15, 20, G,.8],
+    [ 30,-15,-20,  30,-15, 20, G,.8],
+    [-30,-15,-20,   0,-200,  0, G,.9],
+    [ 30,-15,-20,   0,-200,  0, G,.9],
+    [-30,-15, 20,   0,-200,  0, G,.9],
+    [ 30,-15, 20,   0,-200,  0, G,.9],
+    // derrick cross-braces
+    [-25,-60,-15,  25,-60,15, G,.4],
+    [-25,-100,-10, 25,-100,10, G,.4],
+    [-20,-140,-8,  20,-140, 8, G,.4],
+    // derrick top horizontal
+    [-15,-190,-10, 15,-190,10, G,.6],
+    [-15,-190, 10, 15,-190,-10, G,.6],
+    // Crane arm (right side)
+    [ 200,0,0,  280,-80, 0, G,.8],
+    [ 280,-80,0, 230,-80, 0, G,.7],
+    [ 200,0,0,  230,-40, 0, G,.5],
+    [ 280,-80,0, 280,10, 0, G,.5],  // crane vertical cable
+    // Left crane
+    [-200,0,-60,-260,-70,-60, G,.8],
+    [-260,-70,-60,-210,-70,-60, G,.7],
+    // Helipad
+    [ 180,0,80,  220,0,80,  G,.6],
+    [ 220,0,80,  220,0,120, G,.6],
+    [ 220,0,120, 180,0,120, G,.6],
+    [ 180,0,120, 180,0,80,  G,.6],
+    [ 180,0,80,  220,0,120, G,.3],
+    [ 220,0,80,  180,0,120, G,.3],
+    // Support legs (4 main)
+    [-150,0,-90, -150,180,-90, G,.6],
+    [ 150,0,-90,  150,180,-90, G,.6],
+    [-150,0, 90, -150,180, 90, G,.6],
+    [ 150,0, 90,  150,180, 90, G,.6],
+    // cross braces on legs
+    [-150,60,-90,  150,60,-90, G,.35],
+    [-150,60, 90,  150,60, 90, G,.35],
+    [-150,60,-90, -150,60, 90, G,.35],
+    [ 150,60,-90,  150,60, 90, G,.35],
+    [-150,120,-90,  150,120,-90, G,.3],
+    [-150,120, 90,  150,120, 90, G,.3],
+    // Risers / cyan pipes below deck (6 pipes)
+    [-90,0,-40, -80,240,-20, C,.9],
+    [-60,0,-30, -50,240,-10, C,.9],
+    [-30,0,-20, -20,240,  0, C,.85],
+    [  0,0,-10,  10,240, 10, C,.85],
+    [ 30,0,  0,  40,240, 20, C,.8],
+    [ 60,0, 10,  70,240, 30, C,.8],
+    // Red alert zones on engine area
+    [-60,-15,-40,  60,-15,-40, R,.8],
+    [-60,-15, 40,  60,-15, 40, R,.8],
+    [-60,-15,-40, -60,-15, 40, R,.8],
+    [ 60,-15,-40,  60,-15, 40, R,.8],
+    [-60,-15,-40,  60,-15, 40, R,.4],
+    [ 60,-15,-40, -60,-15, 40, R,.4],
+  ];
+
+  // ── Twin marker nodes ──
+  const nodes = [
+    { x:-90,  y:-15, z:-70, col:'#27f5dc', label:'Drilling',   val:'OK' },
+    { x: 0,   y:-15, z:  0, col:'#ff8c42', label:'Engine',     val:'82°C' },
+    { x: 160, y:  0, z: 90, col:'#ff3d5a', label:'UpperDeck',  val:'87°C' },
+    { x:-200, y:  0, z:-60, col:'#00d4ff', label:'LeftCrane',  val:'OK' },
+    { x: 80,  y:  0, z:100, col:'#7b2dff', label:'Exhaust',    val:'74°C' },
+  ];
+
+  let rotY = 0.55, rotX = 0.22;
+  let animId, fpsTimer;
+  let lastT = performance.now(), frames = 0, fps = 60;
+
+  fpsTimer = setInterval(()=>{
+    const el = document.getElementById('vrFps3d');
+    if(el) el.textContent = fps + ' FPS';
+  }, 600);
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // background gradient
+    const bg = ctx.createRadialGradient(W*.5,H*.4,0, W*.5,H*.4,W*.7);
+    bg.addColorStop(0,'#0d1e3a');
+    bg.addColorStop(1,'#060e1c');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0,0,W,H);
+
+    // subtle grid on floor
+    ctx.save();
+    const gY = rotX;
+    for(let i=-8;i<=8;i++){
+      const p1 = proj(i*50, 180, -400, rotY, rotX);
+      const p2 = proj(i*50, 180,  400, rotY, rotX);
+      ctx.strokeStyle='rgba(0,212,255,.06)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(p1.sx,p1.sy); ctx.lineTo(p2.sx,p2.sy); ctx.stroke();
+    }
+    for(let j=-8;j<=8;j++){
+      const p1 = proj(-400,180, j*50, rotY, rotX);
+      const p2 = proj( 400,180, j*50, rotY, rotX);
+      ctx.beginPath(); ctx.moveTo(p1.sx,p1.sy); ctx.lineTo(p2.sx,p2.sy); ctx.stroke();
+    }
+    ctx.restore();
+
+    // draw edges
+    edges.forEach(([x1,y1,z1,x2,y2,z2,col,alpha])=>{
+      const a = proj(x1,y1,z1, rotY, rotX);
+      const b = proj(x2,y2,z2, rotY, rotX);
+      ctx.strokeStyle = col + Math.round(alpha*255).toString(16).padStart(2,'0');
+      ctx.lineWidth = col===R ? 2 : col===C ? 2.5 : 1.2;
+      if(col===C){ ctx.shadowColor=C; ctx.shadowBlur=6; }
+      else if(col===R){ ctx.shadowColor=R; ctx.shadowBlur=8; }
+      else{ ctx.shadowBlur=0; }
+      ctx.beginPath(); ctx.moveTo(a.sx,a.sy); ctx.lineTo(b.sx,b.sy); ctx.stroke();
+    });
+    ctx.shadowBlur=0;
+
+    // draw twin nodes
+    nodes.forEach(n=>{
+      const p = proj(n.x, n.y, n.z, rotY, rotX);
+      const pulse = 0.8 + Math.sin(performance.now()*.003 + n.x*.05)*0.2;
+      // glow ring
+      ctx.beginPath(); ctx.arc(p.sx,p.sy, 10*pulse*p.scale*2, 0, Math.PI*2);
+      ctx.fillStyle = n.col+'22'; ctx.fill();
+      // dot
+      ctx.beginPath(); ctx.arc(p.sx,p.sy, 5*p.scale*2, 0, Math.PI*2);
+      ctx.fillStyle = n.col; ctx.shadowColor=n.col; ctx.shadowBlur=12;
+      ctx.fill(); ctx.shadowBlur=0;
+      // label
+      ctx.fillStyle=n.col;
+      ctx.font = `bold ${Math.round(10*Math.max(p.scale*1.5,0.7))}px 'Space Grotesk',sans-serif`;
+      ctx.fillText(n.label+' · '+n.val, p.sx+8, p.sy-6);
+    });
+
+    // fps
+    frames++;
+    const now = performance.now();
+    if(now-lastT > 600){ fps=Math.round(frames*1000/(now-lastT)); frames=0; lastT=now; }
+
+    rotY += 0.004;
+    window._vrAnimId = requestAnimationFrame(draw);
+  }
+
+  // stop previous loop if any
+  if(window._vrAnimId) cancelAnimationFrame(window._vrAnimId);
+  if(window._vrFpsTimer) clearInterval(window._vrFpsTimer);
+  window._vrFpsTimer = fpsTimer;
+  draw();
+}
+
+// STEP 5 — Anomaly animation
+function s5Anim(){
+  const fill=document.getElementById('confFill');
+  const pct=document.getElementById('confPct');
+  fill.style.width='0';
+  let v=0;
+  const go=setInterval(()=>{
+    v=Math.min(v+1,94);
+    fill.style.width=v+'%';
+    pct.textContent=v+'%';
+    if(v>=94) clearInterval(go);
+  },25);
+}
+
+// ── Outro ─────────────────────────────────────────────────────────
+function showOutro(){
+  const tr=document.getElementById('transition');
+  tr.classList.add('fade-in');
+  setTimeout(()=>{
+    document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+    const o=document.createElement('div');
+    o.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:20px;background:var(--bg0)';
+    o.innerHTML=`
+      <div style="font-family:'Orbitron',monospace;font-size:2.2rem;font-weight:900;color:var(--text)">
+        Optimized<span style="color:var(--cyan)">Mind</span>
+      </div>
+      <div style="font-family:'Orbitron',monospace;font-size:3rem;font-weight:900;color:var(--cyan);text-shadow:0 0 40px rgba(0,212,255,.7);animation:pulse 2s ease-in-out infinite">
+        Merci !
+      </div>
+      <div style="font-size:1.05rem;color:var(--muted);max-width:500px;line-height:1.7">
+        <strong style="color:var(--text)">Digital Twin Platform</strong><br>
+        Upload · Dashboard Temps Réel · Chat IA · VR · Prédiction d'Anomalies<br>
+        <span style="color:var(--cyan)">Powered by Azure Digital Twins · Deloitte</span>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <button class="ctrl-btn" onclick="restartDemo()" style="padding:10px 24px;font-size:.85rem">↺ Rejouer la démo</button>
+      </div>
+    `;
+    document.getElementById('stage').appendChild(o);
+    tr.classList.remove('fade-in');
+  },450);
+}
+</script>
+</body>
+</html>
